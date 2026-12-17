@@ -17,5 +17,6 @@
 
 - [Home](https://prepza.com.au/)
 - [Support](https://prepza.com.au/support.html)
+- [Delete your account](https://prepza.com.au/delete-account.html)
 - [Privacy Policy](https://prepza.com.au/privacy.html)
 - [Terms of Use](https://prepza.com.au/terms.html)

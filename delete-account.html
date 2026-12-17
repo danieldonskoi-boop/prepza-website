@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your Prepza account</title>
+<meta name="description" content="Delete your Prepza account and data on the web, without the app.">
+<link rel="canonical" href="https://prepza.com.au/delete-account.html">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prepza.com.au/delete-account.html">
+<meta property="og:title" content="Delete your Prepza account">
+<meta property="og:description" content="Delete your Prepza account and data on the web, without the app.">
+<meta property="og:image" content="https://prepza.com.au/icon.png">
+<meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1A18" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="/styles.css">
+<link rel="alternate" type="application/rss+xml" title="Prepza blog" href="https://prepza.com.au/blog/feed.xml">
+<meta name="referrer" content="no-referrer">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/"><img src="/icon.png" alt="" width="34" height="34"><span>Prepz<span class="brand-a">a</span></span></a>
+    <nav aria-label="Main"><a href="/">Home</a><a href="/blog/">Blog</a><a href="/support.html">Support</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+  </div>
+</header>
+<main>
+<section class="hero reset">
+  <div class="wrap hero-inner">
+    <img class="hero-icon" src="/icon.png" alt="Prepza app icon" width="96" height="96">
+    <form class="reset-form" id="del-ask" novalidate>
+      <h1>Delete your Prepza account</h1>
+      <p class="lead">Enter the email address you use for Prepza. We'll email you a link to confirm it's you, then you can delete your account and data.</p>
+      <label for="del-email">Email address</label>
+      <input id="del-email" type="email" autocomplete="email" inputmode="email" required>
+      <button class="button" type="submit">Email me a link</button>
+      <p class="signup-status" role="status" aria-live="polite"></p>
+      <p class="signup-fine">Have the app? You can also delete your account in Prepza: Settings, then Delete account &amp; data. <a href="/support.html#delete-account">What gets deleted</a></p>
+    </form>
+    <div id="del-sent" hidden>
+      <h1>Check your email</h1>
+      <p class="lead">If there's a Prepza account for <strong id="del-sent-to"></strong>, we've sent it a link to delete the account. The link works once, for an hour. Check your junk folder if it doesn't arrive in a few minutes.</p>
+      <button class="button button-quiet" type="button" id="del-again">Use a different email</button>
+    </div>
+    <div class="reset-form" id="del-confirm" hidden>
+      <h1>Delete your account?</h1>
+      <p class="lead">This permanently deletes your Prepza account and data: your diary and food logs, weigh-ins and health information, targets, saved meals, recipes and plans, posts, comments, photos, friends and settings. It can't be undone.</p>
+      <p class="signup-fine">Foods you added to the shared food database stay for others to use, but are no longer linked to you. Deleting your account doesn't cancel a Prepza Premium subscription: cancel it in your <a href="https://apps.apple.com/account/subscriptions">App Store</a> or <a href="https://play.google.com/store/account/subscriptions">Google Play</a> account first.</p>
+      <button class="button button-danger" type="button" id="del-go">Delete my account</button>
+      <a class="button button-quiet" href="/">Keep my account</a>
+      <p class="signup-status" role="status" aria-live="polite"></p>
+    </div>
+    <div id="del-done" hidden>
+      <h1>Your account has been deleted</h1>
+      <p class="lead">Your Prepza account and data are gone. If you had Prepza Premium, remember to cancel the subscription in your App Store or Google Play account. Thanks for trying Prepza.</p>
+    </div>
+    <div id="del-bad" hidden>
+      <h1>This link has expired</h1>
+      <p class="lead">Delete links only work once, and only for an hour. Ask for a new one below.</p>
+      <button class="button" type="button" id="del-new">Send a new link</button>
+    </div>
+  </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const tokenHash = params.get('token_hash');
+  const show = (id) => {
+    for (const el of ['del-ask', 'del-sent', 'del-confirm', 'del-done', 'del-bad']) {
+      document.getElementById(el).hidden = el !== id;
+    }
+  };
+  const say = (box, text, ok) => {
+    const status = box.querySelector('.signup-status');
+    status.textContent = text;
+    status.className = 'signup-status' + (ok ? ' ok' : ' error');
+  };
+  const client = window.supabase.createClient("https://sbooiwlpufsnwqdxzglh.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNib29pd2xwdWZzbndxZHh6Z2xoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg4NjM4NjksImV4cCI6MjEwNDQzOTg2OX0.-cY8-3K3v0nuojcmFicwFBWoi9Yq2dD5cg3iR_vDqWI", {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const askAgain = () => {
+    history.replaceState(null, '', location.pathname);
+    show('del-ask');
+    say(ask, '', true);
+    document.getElementById('del-email').focus();
+  };
+
+  // 1. Ask for a link.
+  const ask = document.getElementById('del-ask');
+  ask.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const email = document.getElementById('del-email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(ask, 'Please enter a valid email address.', false);
+    const button = ask.querySelector('button');
+    button.disabled = true;
+    say(ask, 'Sending…', true);
+    try {
+      const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+      // No account for that email comes back as an error too; the page says
+      // the same thing either way so it can't be used to look accounts up.
+      if (error && (error.status === 429 || /rate limit|too many/i.test(error.message || ''))) {
+        say(ask, 'Too many requests right now. Please try again in an hour.', false);
+        return;
+      }
+      document.getElementById('del-sent-to').textContent = email;
+      show('del-sent');
+    } catch {
+      say(ask, 'Something went wrong. Check your connection and try again.', false);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  document.getElementById('del-again').addEventListener('click', askAgain);
+  document.getElementById('del-new').addEventListener('click', askAgain);
+
+  if (!tokenHash) return;
+
+  // 2. Opened from the email: confirm, then delete.
+  show('del-confirm');
+  const confirmBox = document.getElementById('del-confirm');
+  const go = document.getElementById('del-go');
+  let session = null;
+  go.addEventListener('click', async () => {
+    go.disabled = true;
+    say(confirmBox, 'Deleting…', true);
+    try {
+      if (!session) {
+        const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: 'email' });
+        if (error || !data.session) {
+          show('del-bad');
+          return;
+        }
+        session = data.session;
+      }
+      const { error } = await client.functions.invoke('delete-account', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + session.access_token },
+      });
+      if (error) {
+        say(confirmBox, 'Your account couldn’t be deleted. Please try again, or email support@prepza.com.au.', false);
+        return;
+      }
+      history.replaceState(null, '', location.pathname);
+      show('del-done');
+    } catch {
+      say(confirmBox, 'Something went wrong. Check your connection and try again.', false);
+    } finally {
+      go.disabled = false;
+    }
+  });
+})();
+</script>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p>&copy; 2026 Prepza. Made in Australia.</p>
+    <p><a href="mailto:support@prepza.com.au">support@prepza.com.au</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a></p>
+  </div>
+</footer>
+</body>
+</html>

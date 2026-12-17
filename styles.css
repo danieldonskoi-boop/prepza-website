@@ -543,3 +543,18 @@ h1 {
 [hidden] {
   display: none !important;
 }
+
+/* ---- delete account ---- */
+
+.button-danger {
+  background: #b3261e;
+  color: #ffffff;
+}
+
+.reset-form .lead {
+  text-align: center;
+}
+
+.legal .button {
+  margin: 4px 0 0;
+}
